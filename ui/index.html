@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gpu-booking — réservation de créneaux GPU</title>
+  <meta name="description" content="Réserver un créneau sur le serveur GPU partagé du laboratoire.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="lien-evitement" href="#principal">Aller au contenu principal</a>
+
+  <header class="bandeau">
+    <div class="bandeau__identite">
+      <p class="bandeau__titre">gpu&#8209;booking</p>
+      <p class="bandeau__sous-titre">Serveur GPU partagé du laboratoire</p>
+    </div>
+
+    <div class="bandeau__outils">
+      <p class="etat-api" id="etat-api" data-etat="inconnu">
+        <span class="etat-api__point" aria-hidden="true"></span>
+        <span id="etat-api-texte">Vérification de l’API…</span>
+      </p>
+
+      <div class="champ champ--compact">
+        <label for="utilisateur">Agir en tant que</label>
+        <select id="utilisateur" name="utilisateur" autocomplete="off">
+          <option value="">Chargement…</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <p class="mention-identification">
+    <strong>Identification simplifiée.</strong> Aucun mot de passe : l’utilisateur choisi ici
+    est envoyé à l’API dans l’en&#8209;tête <code>X-User-Id</code>. C’est une limite assumée du
+    projet, à ne pas utiliser hors du TP.
+  </p>
+
+  <main id="principal" class="colonnes">
+
+    <!-- Maquette 1 : réserver un créneau -->
+    <section class="carte" aria-labelledby="titre-reserver">
+      <div class="carte__entete">
+        <h1 id="titre-reserver">Réserver un créneau</h1>
+        <p class="carte__legende">Les heures saisies sont des heures locales ; elles sont
+          envoyées à l’API en UTC.</p>
+      </div>
+
+      <form id="formulaire" class="carte__corps" novalidate>
+        <div class="champ">
+          <label for="gpu">GPU</label>
+          <select id="gpu" name="gpu" required autocomplete="off">
+            <option value="">Chargement…</option>
+          </select>
+        </div>
+
+        <div class="champ">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" required autocomplete="off">
+        </div>
+
+        <div class="grille-deux">
+          <div class="champ">
+            <label for="debut">Début</label>
+            <input type="time" id="debut" name="debut" step="900" required autocomplete="off">
+          </div>
+          <div class="champ">
+            <label for="fin">Fin</label>
+            <input type="time" id="fin" name="fin" step="900" required autocomplete="off">
+          </div>
+        </div>
+
+        <p class="recapitulatif" id="recapitulatif" aria-live="polite">
+          Choisissez une date et un horaire.
+        </p>
+
+        <p class="note-quota">
+          <span class="etiquette">Bientôt</span>
+          Quota restant cette semaine : non affiché, l’API n’expose pas encore le quota.
+        </p>
+
+        <div class="carte__actions">
+          <button type="submit" class="bouton" id="bouton-reserver">Réserver</button>
+          <p class="aide-formulaire">
+            Les règles (créneau déjà pris, durée, horaire passé) sont vérifiées par l’API,
+            jamais par cette page.
+          </p>
+        </div>
+      </form>
+    </section>
+
+    <div class="colonne-droite">
+
+      <!-- Maquette 3 : conflit, et tous les autres retours de l'API -->
+      <section class="carte" aria-labelledby="titre-retour">
+        <div class="carte__entete">
+          <h2 id="titre-retour">Réponse de l’API</h2>
+        </div>
+        <div class="carte__corps" id="zone-retour" role="status" aria-live="polite">
+          <p class="etat-vide">Aucune demande envoyée pour l’instant.</p>
+        </div>
+      </section>
+
+      <!-- UC03 : annulation -->
+      <section class="carte" aria-labelledby="titre-reservations">
+        <div class="carte__entete">
+          <h2 id="titre-reservations">Mes réservations</h2>
+          <p class="carte__legende">Réservations créées depuis ce navigateur. L’API n’a pas
+            encore de route pour lister les réservations d’un utilisateur.</p>
+        </div>
+        <div class="carte__corps">
+          <ul class="liste-reservations" id="liste-reservations"></ul>
+          <p class="etat-vide" id="reservations-vides">Aucune réservation enregistrée ici.</p>
+
+          <details class="repli">
+            <summary>Annuler par identifiant</summary>
+            <form id="formulaire-annulation" class="ligne-formulaire" novalidate>
+              <div class="champ">
+                <label for="id-reservation">Identifiant de la réservation</label>
+                <input type="number" id="id-reservation" name="id-reservation" min="1"
+                       step="1" inputmode="numeric" placeholder="ex. 12" required>
+              </div>
+              <button type="submit" class="bouton bouton--secondaire">Annuler</button>
+            </form>
+          </details>
+        </div>
+      </section>
+
+      <!-- Fonctions dont la route n'existe pas encore côté API -->
+      <section class="carte carte--sobre" aria-labelledby="titre-a-venir">
+        <div class="carte__entete">
+          <h2 id="titre-a-venir">Pas encore disponible</h2>
+          <p class="carte__legende">Ces écrans attendent une route de l’API : ils ne sont pas
+            simulés ici.</p>
+        </div>
+        <ul class="liste-a-venir">
+          <li>
+            <span class="etiquette">UC01</span>
+            Disponibilité d’un GPU pour un jour donné
+          </li>
+          <li>
+            <span class="etiquette">UC05</span>
+            Confirmer le démarrage d’un créneau
+          </li>
+          <li>
+            <span class="etiquette">UC06</span>
+            Quotas et statistiques d’usage
+          </li>
+        </ul>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="pied">
+    <p>gpu&#8209;booking — TP INSAT. Interface servie par l’API sous <code>/ui</code>.
+      Documentation de l’API : <a href="/docs">/docs</a>.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
