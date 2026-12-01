@@ -1,8 +1,12 @@
 """Point d'entrée de l'application gpu-booking."""
 #Seul endroit qui connaît à la fois les erreurs métier et HTTP
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from app.catalogue_controller import router as catalogue_router
 from app.controller import router as reservations_router
 from app.errors import (
     AccesInterdit,
@@ -13,6 +17,12 @@ from app.errors import (
 )
 app = FastAPI(title="gpu-booking")
 app.include_router(reservations_router)
+app.include_router(catalogue_router)
+
+# Interface web : fichiers statiques servis sous /ui, donc de même origine que
+# l'API (aucun CORS à configurer, aucun service supplémentaire à lancer).
+DOSSIER_UI = Path(__file__).resolve().parent.parent / "ui"
+app.mount("/ui", StaticFiles(directory=DOSSIER_UI, html=True), name="ui")
 
 
 @app.exception_handler(CreneauIndisponible)
