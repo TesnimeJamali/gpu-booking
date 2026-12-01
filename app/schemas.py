@@ -28,3 +28,22 @@ class ReservationOut(BaseModel):
     start: datetime
     end: datetime
     status: str
+
+
+class GpuOut(BaseModel):
+    """GPU renvoyé par GET /gpus (alimente le menu déroulant de l'interface)."""
+
+    id: int
+    nom: str
+
+
+class UtilisateurOut(BaseModel):
+    """Utilisateur renvoyé par GET /utilisateurs (sélecteur d'identité de l'interface).
+
+    Aucun secret n'est exposé : l'identification du projet repose uniquement
+    sur l'en-tête X-User-Id (limite assumée).
+    """
+
+    id: int
+    nom: str
+    role: str
